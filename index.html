@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOSM Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --ink: #1c1a16;
+  --ink2: #6b6555;
+  --ink3: #a39e92;
+  --gold: #c8922a;
+  --gold-light: #fdf3e0;
+  --teal: #2a7c8a;
+  --teal-light: #e0f4f7;
+  --border: #e3dfd6;
+  --border2: #ccc8be;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(28,26,22,0.07);
+  --shadow-lg: 0 8px 40px rgba(28,26,22,0.12);
+  --t: 0.22s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* LOADING */
+#loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:24px;transition:opacity .5s,visibility .5s}
+#loading-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-logo{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--ink);letter-spacing:3px}
+.loader-logo em{color:var(--gold);font-style:normal}
+.loader-bar{width:240px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.loader-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal));width:0%;transition:width .4s ease;border-radius:2px}
+.loader-txt{font-size:.84rem;color:var(--ink3);letter-spacing:.5px}
+
+/* HEADER */
+header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.header-inner{max-width:1440px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--ink);letter-spacing:1.5px;white-space:nowrap}
+.brand em{color:var(--gold);font-style:normal}
+.header-pills{display:flex;gap:10px;align-items:center}
+.pill{display:flex;align-items:center;gap:8px;border-radius:20px;padding:5px 14px;font-size:.82rem;font-weight:600;border:1px solid}
+.pill-gold{background:var(--gold-light);border-color:#e8c87a;color:var(--gold)}
+.pill-teal{background:var(--teal-light);border-color:#7ecad6;color:var(--teal)}
+.pill .num{font-size:1rem;font-weight:700}
+
+/* TOOLBAR */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 32px}
+.toolbar-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px;max-width:360px}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+#search-input{width:100%;padding:10px 14px 10px 38px;border:1.5px solid var(--border2);border-radius:30px;font-family:'Sarabun',sans-serif;font-size:.9rem;background:var(--bg);outline:none;color:var(--ink);transition:border-color var(--t)}
+#search-input:focus{border-color:var(--gold);background:#fff}
+.fbtn{padding:8px 16px;border:1.5px solid var(--border2);border-radius:20px;background:var(--bg);font-family:'Sarabun',sans-serif;font-size:.84rem;color:var(--ink2);cursor:pointer;font-weight:500;transition:all var(--t);white-space:nowrap}
+.fbtn:hover{border-color:var(--gold);color:var(--gold)}
+.fbtn.active{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.view-toggle{display:flex;gap:4px;margin-left:auto}
+.vbtn{width:34px;height:34px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink3);transition:all var(--t)}
+.vbtn.active,.vbtn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* MAIN */
+main{max-width:1440px;margin:0 auto;padding:24px 32px 60px}
+.results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.results-txt{font-size:.86rem;color:var(--ink3)}
+.results-txt strong{color:var(--ink)}
+
+/* GRID */
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+#grid.list{grid-template-columns:1fr}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform var(--t),box-shadow var(--t);animation:fadeUp .4s ease both;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.card-img{width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--surface2);position:relative;flex-shrink:0}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;cursor:zoom-in}
+.card:hover .card-img img{transform:scale(1.05)}
+.no-img{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink3);gap:8px;font-size:.78rem}
+.card-strip{height:4px;background:linear-gradient(90deg,var(--gold),var(--teal));flex-shrink:0}
+
+.card-body{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.card-idx{font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:600}
+.badge-p1{background:var(--teal-light);color:var(--teal)}
+.badge-p2{background:var(--gold-light);color:var(--gold)}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:10px}
+
+.fields{display:flex;flex-direction:column;gap:6px;flex:1}
+.frow{display:flex;gap:8px;align-items:flex-start;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:.83rem}
+.frow:last-child{border-bottom:none;padding-bottom:0}
+.fkey{font-weight:600;color:var(--ink3);min-width:76px;flex-shrink:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
+.fval{color:var(--ink);line-height:1.5;word-break:break-word;flex:1}
+.fval a{color:var(--teal);text-decoration:none;border-bottom:1px dashed var(--teal);font-size:.81rem}
+.fval a:hover{color:var(--gold);border-color:var(--gold)}
+
+/* LIST MODE */
+#grid.list .card{flex-direction:row;max-height:150px}
+#grid.list .card-img{width:150px;aspect-ratio:unset;flex-shrink:0}
+#grid.list .card-strip{width:4px;height:auto;background:linear-gradient(180deg,var(--gold),var(--teal))}
+#grid.list .card-body{padding:12px 16px}
+#grid.list .fields{flex-direction:row;flex-wrap:wrap;gap:4px 16px}
+#grid.list .frow{border-bottom:none;padding-bottom:0;flex-direction:column;gap:1px}
+#grid.list .fkey{min-width:unset}
+
+/* EMPTY */
+.empty{grid-column:1/-1;text-align:center;padding:72px 20px;color:var(--ink3)}
+.empty .icon{font-size:2.8rem;margin-bottom:12px;opacity:.4}
+.empty h3{font-size:1.05rem;color:var(--ink2);margin-bottom:6px}
+
+/* ERROR */
+.err-bar{background:#fff3f3;border:1px solid #ffcdd2;border-radius:var(--radius-sm);padding:13px 18px;margin-bottom:18px;font-size:.87rem;color:#b71c1c;display:none}
+.err-bar.show{display:block}
+
+/* LIGHTBOX */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .3s;cursor:zoom-out}
+#lb.show{opacity:1;visibility:visible}
+#lb img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:var(--radius-sm);box-shadow:0 20px 80px rgba(0,0,0,.5)}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .header-inner,.toolbar-inner,main{padding-left:16px;padding-right:16px}
+  #grid{grid-template-columns:1fr}
+  .header-pills{display:none}
+  #grid.list .card{flex-direction:column;max-height:unset}
+  #grid.list .card-img{width:100%;aspect-ratio:4/3}
+  #grid.list .card-strip{width:100%;height:4px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loader-logo">TOSM <em>DB</em></div>
+  <div class="loader-bar"><div class="loader-fill" id="lf"></div></div>
+  <div class="loader-txt" id="lt">กำลังเชื่อมต่อ...</div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">TOSM <em>Database</em></div>
+    <div class="header-pills">
+      <div class="pill pill-gold">รวมทั้งหมด <span class="num" id="cnt-all">—</span></div>
+      <div class="pill pill-teal">Part 1 <span class="num" id="cnt-p1">—</span></div>
+      <div class="pill pill-teal">Part 2 <span class="num" id="cnt-p2">—</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search-wrap">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหา..." oninput="applyFilter()">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="fbtn active" onclick="setSrc('all',this)">ทั้งหมด</button>
+      <button class="fbtn" onclick="setSrc('part1',this)">Part 1</button>
+      <button class="fbtn" onclick="setSrc('part2',this)">Part 2</button>
+    </div>
+    <div class="view-toggle">
+      <button class="vbtn active" title="Grid" onclick="setView('grid',this)">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      </button>
+      <button class="vbtn" title="List" onclick="setView('list',this)">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="err-bar" id="err"></div>
+  <div class="results-bar">
+    <div class="results-txt" id="res-txt"></div>
+  </div>
+  <div id="grid"></div>
+</main>
+
+<div id="lb" onclick="closeLb()"><img id="lb-img" src="" alt=""></div>
+
+<script>
+const CSV = {
+  part1:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTXakozHonhLY8zZA5oJTj6gGTN5NlbvHbTm2b5Q61LOh4m_MYdf-Tg1rameWN60Q/pub?output=csv',
+  part2:'https://docs.google.com/spreadsheets/d/e/2PACX-1vRWbSR9aULQ9A-bP7CoV0dO_3mh47BLlpMMHVHm9S1o4zsM0MZb0ncokQL66FPaZw/pub?output=csv'
+};
+
+let all=[], filtered=[], src='all';
+
+function setLdr(p,t){document.getElementById('lf').style.width=p+'%';document.getElementById('lt').textContent=t}
+
+function parseCSV(text){
+  const lines=text.trim().split('\n');
+  if(lines.length<2)return[];
+  const hdrs=splitLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const v=splitLine(line),o={};
+    hdrs.forEach((h,i)=>o[h]=(v[i]||'').trim());
+    return o;
+  }).filter(r=>Object.values(r).some(v=>v));
+}
+
+function splitLine(l){
+  const r=[];let c='',q=false;
+  for(let i=0;i<l.length;i++){
+    if(l[i]==='"'){q=!q;continue}
+    if(l[i]===','&&!q){r.push(c);c='';continue}
+    c+=l[i];
+  }
+  r.push(c);return r;
+}
+
+function isImg(v){
+  if(!v)return false;
+  return /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|svg|bmp)(\?.*)?$/i.test(v)
+    ||/drive\.google\.com\/(file|open|uc)/.test(v)
+    ||/googleusercontent\.com/.test(v);
+}
+function toImg(u){
+  const m=u.match(/\/d\/([a-zA-Z0-9_-]+)/)||u.match(/id=([a-zA-Z0-9_-]+)/);
+  if(m)return`https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`;
+  return u;
+}
+function isLink(v){return/^https?:\/\//i.test(v)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+async function fetchCSV(url){
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.text();
+  if(t.trim().startsWith('<!'))throw new Error('Sheet ไม่ Public หรือยังไม่ได้ Publish to web');
+  return t;
+}
+
+async function init(){
+  try{
+    setLdr(20,'ดึงข้อมูล Part 1...');
+    const t1=await fetchCSV(CSV.part1);
+    const r1=parseCSV(t1).map((r,i)=>({...r,_src:'part1',_i:i+1}));
+
+    setLdr(55,'ดึงข้อมูล Part 2...');
+    const t2=await fetchCSV(CSV.part2);
+    const r2=parseCSV(t2).map((r,i)=>({...r,_src:'part2',_i:i+1}));
+
+    setLdr(88,'ประมวลผล...');
+    all=[...r1,...r2];filtered=[...all];
+
+    document.getElementById('cnt-all').textContent=all.length.toLocaleString();
+    document.getElementById('cnt-p1').textContent=r1.length.toLocaleString();
+    document.getElementById('cnt-p2').textContent=r2.length.toLocaleString();
+
+    setLdr(100,'เสร็จแล้ว!');
+    setTimeout(()=>{
+      document.getElementById('loading-screen').classList.add('hidden');
+      render();
+    },350);
+  }catch(e){
+    setLdr(100,'เกิดข้อผิดพลาด');
+    document.getElementById('lt').style.color='#c0392b';
+    setTimeout(()=>{
+      document.getElementById('loading-screen').classList.add('hidden');
+      const eb=document.getElementById('err');
+      eb.textContent='⚠️ ดึงข้อมูลไม่ได้: '+e.message;
+      eb.classList.add('show');
+    },500);
+  }
+}
+
+function setSrc(s,btn){
+  src=s;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter();
+}
+
+function applyFilter(){
+  const q=document.getElementById('search-input').value.toLowerCase().trim();
+  filtered=all.filter(r=>{
+    if(src!=='all'&&r._src!==src)return false;
+    if(!q)return true;
+    return Object.entries(r).some(([k,v])=>!k.startsWith('_')&&String(v).toLowerCase().includes(q));
+  });
+  render();
+}
+
+function setView(v,btn){
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('grid').classList.toggle('list',v==='list');
+}
+
+function render(){
+  const grid=document.getElementById('grid');
+  document.getElementById('res-txt').innerHTML=`แสดง <strong>${filtered.length.toLocaleString()}</strong> จาก <strong>${all.length.toLocaleString()}</strong> รายการ`;
+  if(!filtered.length){
+    grid.innerHTML=`<div class="empty"><div class="icon">🔍</div><h3>ไม่พบข้อมูล</h3><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p></div>`;
+    return;
+  }
+  grid.innerHTML=filtered.map((row,i)=>card(row,i)).join('');
+}
+
+function card(row,ai){
+  const entries=Object.entries(row).filter(([k])=>!k.startsWith('_'));
+
+  // find image
+  let imgUrl=null,imgKey=null;
+  for(const[k,v]of entries){if(v&&isImg(v)){imgUrl=v;imgKey=k;break}}
+
+  const imgSection=imgUrl
+    ?`<div class="card-img"><img src="${toImg(imgUrl)}" loading="lazy" alt="รูป"
+        onclick="openLb('${toImg(imgUrl).replace(/'/g,"\\'")}')"
+        onerror="this.parentElement.innerHTML='<div class=\\'no-img\\'><svg width=\\"40\\" height=\\"40\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.2\\" viewBox=\\"0 0 24 24\\"><rect x=\\"3\\" y=\\"3\\" width=\\"18\\" height=\\"18\\" rx=\\"2\\"/><circle cx=\\"8.5\\" cy=\\"8.5\\" r=\\"1.5\\"/><polyline points=\\"21 15 16 10 5 21\\"/></svg><span>ไม่พบรูปภาพ</span></div>'">
+    </div>`
+    :`<div class="card-strip"></div>`;
+
+  const texts=entries.filter(([k])=>k!==imgKey);
+  const title=texts[0];
+  const rest=texts.slice(1);
+
+  const badge=row._src==='part1'
+    ?'<span class="badge badge-p1">Part 1</span>'
+    :'<span class="badge badge-p2">Part 2</span>';
+
+  const fields=rest.slice(0,7).map(([k,v])=>{
+    if(!v||isImg(v))return'';
+    const display=isLink(v)
+      ?`<a href="${esc(v)}" target="_blank" rel="noopener">🔗 เปิดลิงก์</a>`
+      :`${esc(v)}`;
+    return`<div class="frow"><span class="fkey">${esc(k)}</span><span class="fval">${display}</span></div>`;
+  }).join('');
+
+  return`<div class="card" style="animation-delay:${Math.min(ai*.03,.5)}s">
+    ${imgSection}
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="card-idx">#${String(row._i).padStart(4,'0')}</span>
+        ${badge}
+      </div>
+      ${title?`<div class="card-title">${esc(title[1])||'(ไม่มีชื่อ)'}</div>`:''}
+      <div class="fields">${fields}</div>
+    </div>
+  </div>`;
+}
+
+function openLb(src){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeLb(){
+  document.getElementById('lb').classList.remove('show');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
+
+init();
+</script>
+</body>
+</html>
