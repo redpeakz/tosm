@@ -5,362 +5,685 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TOSM Database</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
+/* ════════════════════════════════
+   VARIABLES & RESET
+════════════════════════════════ */
 :root {
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --surface2: #f0ede6;
-  --ink: #1c1a16;
-  --ink2: #6b6555;
-  --ink3: #a39e92;
-  --gold: #c8922a;
-  --gold-light: #fdf3e0;
-  --teal: #2a7c8a;
-  --teal-light: #e0f4f7;
-  --border: #e3dfd6;
-  --border2: #ccc8be;
-  --radius: 18px;
-  --radius-sm: 10px;
-  --shadow: 0 2px 12px rgba(28,26,22,0.07);
-  --shadow-lg: 0 8px 40px rgba(28,26,22,0.12);
-  --t: 0.22s cubic-bezier(.4,0,.2,1);
+  --bg:       #f5f3ee;
+  --surface:  #ffffff;
+  --surface2: #eeeae2;
+  --ink:      #1e1b14;
+  --ink2:     #635e52;
+  --ink3:     #9e9888;
+  --gold:     #c27d2a;
+  --gold-l:   #fdf4e7;
+  --gold-b:   #e8c87a;
+  --teal:     #1e7a87;
+  --teal-l:   #e0f5f7;
+  --teal-b:   #7dcdd8;
+  --red:      #c0392b;
+  --border:   #e0dbd0;
+  --border2:  #cbc5b8;
+  --r:        16px;
+  --r-sm:     10px;
+  --sh:       0 2px 14px rgba(20,18,10,.07);
+  --sh-lg:    0 8px 40px rgba(20,18,10,.13);
+  --ease:     cubic-bezier(.4,0,.2,1);
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { font-family:'Sarabun',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; overflow-x:hidden; }
 
-/* LOADING */
-#loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:24px;transition:opacity .5s,visibility .5s}
-#loading-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.loader-logo{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--ink);letter-spacing:3px}
-.loader-logo em{color:var(--gold);font-style:normal}
-.loader-bar{width:240px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
-.loader-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal));width:0%;transition:width .4s ease;border-radius:2px}
-.loader-txt{font-size:.84rem;color:var(--ink3);letter-spacing:.5px}
+/* ════════════════════════════════
+   LOADING SCREEN
+════════════════════════════════ */
+#splash {
+  position:fixed; inset:0; background:var(--bg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:9999; gap:22px; transition:opacity .5s,visibility .5s;
+}
+#splash.out { opacity:0; visibility:hidden; pointer-events:none; }
+.splash-logo { font-family:'Playfair Display',serif; font-size:2.6rem; color:var(--ink); letter-spacing:3px; }
+.splash-logo em { color:var(--gold); font-style:normal; }
+.splash-bar { width:260px; height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+.splash-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--teal)); width:0%; transition:width .35s var(--ease); border-radius:2px; }
+.splash-msg { font-size:.82rem; color:var(--ink3); letter-spacing:.4px; }
 
-/* HEADER */
-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
-.header-inner{max-width:1440px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--ink);letter-spacing:1.5px;white-space:nowrap}
-.brand em{color:var(--gold);font-style:normal}
-.header-pills{display:flex;gap:10px;align-items:center}
-.pill{display:flex;align-items:center;gap:8px;border-radius:20px;padding:5px 14px;font-size:.82rem;font-weight:600;border:1px solid}
-.pill-gold{background:var(--gold-light);border-color:#e8c87a;color:var(--gold)}
-.pill-teal{background:var(--teal-light);border-color:#7ecad6;color:var(--teal)}
-.pill .num{font-size:1rem;font-weight:700}
+/* ════════════════════════════════
+   HEADER
+════════════════════════════════ */
+header {
+  background:var(--surface); border-bottom:1.5px solid var(--border);
+  position:sticky; top:0; z-index:200; box-shadow:var(--sh);
+}
+.hdr {
+  max-width:1440px; margin:0 auto; padding:0 28px;
+  height:62px; display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.brand { font-family:'Playfair Display',serif; font-size:1.55rem; letter-spacing:1.5px; white-space:nowrap; }
+.brand em { color:var(--gold); font-style:normal; }
+.hdr-pills { display:flex; gap:8px; flex-wrap:wrap; }
+.hpill {
+  display:flex; align-items:center; gap:6px;
+  border-radius:20px; padding:4px 13px; font-size:.78rem; font-weight:600; border:1px solid;
+  white-space:nowrap;
+}
+.hp-gold { background:var(--gold-l); border-color:var(--gold-b); color:var(--gold); }
+.hp-teal { background:var(--teal-l); border-color:var(--teal-b); color:var(--teal); }
+.hpill .n { font-size:.9rem; font-weight:700; }
 
-/* TOOLBAR */
-.toolbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 32px}
-.toolbar-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.search-wrap{position:relative;flex:1;min-width:180px;max-width:360px}
-.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
-#search-input{width:100%;padding:10px 14px 10px 38px;border:1.5px solid var(--border2);border-radius:30px;font-family:'Sarabun',sans-serif;font-size:.9rem;background:var(--bg);outline:none;color:var(--ink);transition:border-color var(--t)}
-#search-input:focus{border-color:var(--gold);background:#fff}
-.fbtn{padding:8px 16px;border:1.5px solid var(--border2);border-radius:20px;background:var(--bg);font-family:'Sarabun',sans-serif;font-size:.84rem;color:var(--ink2);cursor:pointer;font-weight:500;transition:all var(--t);white-space:nowrap}
-.fbtn:hover{border-color:var(--gold);color:var(--gold)}
-.fbtn.active{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
-.view-toggle{display:flex;gap:4px;margin-left:auto}
-.vbtn{width:34px;height:34px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink3);transition:all var(--t)}
-.vbtn.active,.vbtn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+/* ════════════════════════════════
+   TAB MENU
+════════════════════════════════ */
+#tab-nav {
+  background:var(--surface); border-bottom:1.5px solid var(--border);
+  overflow-x:auto; scrollbar-width:none;
+}
+#tab-nav::-webkit-scrollbar { display:none; }
+.tab-list {
+  max-width:1440px; margin:0 auto; padding:0 28px;
+  display:flex; gap:0; align-items:flex-end;
+  min-height:48px;
+}
+.tab-btn {
+  padding:10px 22px; border:none; background:transparent;
+  font-family:'Sarabun',sans-serif; font-size:.9rem; font-weight:500;
+  color:var(--ink3); cursor:pointer; white-space:nowrap;
+  border-bottom:3px solid transparent; transition:all .2s var(--ease);
+  position:relative;
+}
+.tab-btn:hover { color:var(--ink2); border-bottom-color:var(--border2); }
+.tab-btn.active { color:var(--gold); font-weight:700; border-bottom-color:var(--gold); }
+.tab-count {
+  display:inline-block; margin-left:6px;
+  background:var(--surface2); border-radius:10px;
+  padding:1px 7px; font-size:.72rem; font-weight:600; color:var(--ink3);
+}
+.tab-btn.active .tab-count { background:var(--gold-l); color:var(--gold); }
 
-/* MAIN */
-main{max-width:1440px;margin:0 auto;padding:24px 32px 60px}
-.results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
-.results-txt{font-size:.86rem;color:var(--ink3)}
-.results-txt strong{color:var(--ink)}
+/* ════════════════════════════════
+   TOOLBAR
+════════════════════════════════ */
+.toolbar {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:10px 28px;
+}
+.tbar {
+  max-width:1440px; margin:0 auto;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.srch {
+  position:relative; flex:1; min-width:160px; max-width:340px;
+}
+.srch svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink3); pointer-events:none; }
+#srch-in {
+  width:100%; padding:9px 14px 9px 36px;
+  border:1.5px solid var(--border2); border-radius:30px;
+  font-family:'Sarabun',sans-serif; font-size:.88rem;
+  background:var(--bg); outline:none; color:var(--ink);
+  transition:border-color .2s;
+}
+#srch-in:focus { border-color:var(--gold); background:#fff; }
+.vt { display:flex; gap:4px; margin-left:auto; }
+.vbtn {
+  width:32px; height:32px; border:1.5px solid var(--border2); border-radius:8px;
+  background:var(--bg); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink3); transition:all .18s;
+}
+.vbtn.on, .vbtn:hover { background:var(--ink); border-color:var(--ink); color:#fff; }
 
-/* GRID */
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
-#grid.list{grid-template-columns:1fr}
+/* ════════════════════════════════
+   MAIN / GRID
+════════════════════════════════ */
+main { max-width:1440px; margin:0 auto; padding:24px 28px 72px; }
+.res-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:8px; }
+.res-txt { font-size:.83rem; color:var(--ink3); }
+.res-txt strong { color:var(--ink); }
 
-/* CARD */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform var(--t),box-shadow var(--t);animation:fadeUp .4s ease both;display:flex;flex-direction:column}
-.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+#grid.list { grid-template-columns:1fr; }
 
-.card-img{width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--surface2);position:relative;flex-shrink:0}
-.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;cursor:zoom-in}
-.card:hover .card-img img{transform:scale(1.05)}
-.no-img{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink3);gap:8px;font-size:.78rem}
-.card-strip{height:4px;background:linear-gradient(90deg,var(--gold),var(--teal));flex-shrink:0}
+/* ════════════════════════════════
+   CARD
+════════════════════════════════ */
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); overflow:hidden; box-shadow:var(--sh);
+  display:flex; flex-direction:column;
+  transition:transform .22s var(--ease), box-shadow .22s var(--ease);
+  animation:up .38s var(--ease) both;
+}
+.card:hover { transform:translateY(-5px); box-shadow:var(--sh-lg); }
+@keyframes up { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
 
-.card-body{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column}
-.card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
-.card-idx{font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
-.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:600}
-.badge-p1{background:var(--teal-light);color:var(--teal)}
-.badge-p2{background:var(--gold-light);color:var(--gold)}
-.card-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:10px}
+/* image */
+.c-img {
+  width:100%; aspect-ratio:16/9; overflow:hidden;
+  background:var(--surface2); position:relative; flex-shrink:0;
+}
+.c-img img {
+  width:100%; height:100%; object-fit:cover;
+  transition:transform .5s ease; cursor:zoom-in;
+  display:block;
+}
+.card:hover .c-img img { transform:scale(1.06); }
+.c-noimg {
+  width:100%; height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px;
+  color:var(--ink3); font-size:.77rem;
+}
+.c-strip { height:4px; flex-shrink:0; background:linear-gradient(90deg,var(--gold),var(--teal)); }
 
-.fields{display:flex;flex-direction:column;gap:6px;flex:1}
-.frow{display:flex;gap:8px;align-items:flex-start;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:.83rem}
-.frow:last-child{border-bottom:none;padding-bottom:0}
-.fkey{font-weight:600;color:var(--ink3);min-width:76px;flex-shrink:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.3px;padding-top:2px}
-.fval{color:var(--ink);line-height:1.5;word-break:break-word;flex:1}
-.fval a{color:var(--teal);text-decoration:none;border-bottom:1px dashed var(--teal);font-size:.81rem}
-.fval a:hover{color:var(--gold);border-color:var(--gold)}
+/* body */
+.c-body { padding:15px 17px 18px; flex:1; display:flex; flex-direction:column; }
+.c-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.c-idx { font-size:.68rem; font-weight:700; letter-spacing:2px; color:var(--gold); text-transform:uppercase; padding-top:2px; }
+.badge { padding:2px 9px; border-radius:10px; font-size:.7rem; font-weight:700; white-space:nowrap; }
+.c-title { font-family:'Playfair Display',serif; font-size:1.08rem; font-weight:600; color:var(--ink); line-height:1.35; margin-bottom:11px; }
 
-/* LIST MODE */
-#grid.list .card{flex-direction:row;max-height:150px}
-#grid.list .card-img{width:150px;aspect-ratio:unset;flex-shrink:0}
-#grid.list .card-strip{width:4px;height:auto;background:linear-gradient(180deg,var(--gold),var(--teal))}
-#grid.list .card-body{padding:12px 16px}
-#grid.list .fields{flex-direction:row;flex-wrap:wrap;gap:4px 16px}
-#grid.list .frow{border-bottom:none;padding-bottom:0;flex-direction:column;gap:1px}
-#grid.list .fkey{min-width:unset}
+.c-fields { display:flex; flex-direction:column; gap:5px; flex:1; }
+.frow {
+  display:flex; gap:8px; align-items:flex-start;
+  padding-bottom:5px; border-bottom:1px solid var(--border);
+  font-size:.82rem;
+}
+.frow:last-child { border-bottom:none; padding-bottom:0; }
+.fkey { font-weight:600; color:var(--ink3); min-width:72px; flex-shrink:0; font-size:.73rem; text-transform:uppercase; letter-spacing:.3px; padding-top:2px; }
+.fval { color:var(--ink); line-height:1.5; word-break:break-word; flex:1; }
+.fval a { color:var(--teal); text-decoration:none; border-bottom:1px dashed var(--teal); font-size:.8rem; }
+.fval a:hover { color:var(--gold); border-color:var(--gold); }
 
-/* EMPTY */
-.empty{grid-column:1/-1;text-align:center;padding:72px 20px;color:var(--ink3)}
-.empty .icon{font-size:2.8rem;margin-bottom:12px;opacity:.4}
-.empty h3{font-size:1.05rem;color:var(--ink2);margin-bottom:6px}
+/* list mode */
+#grid.list .card { flex-direction:row; max-height:148px; }
+#grid.list .c-img { width:148px; aspect-ratio:unset; flex-shrink:0; }
+#grid.list .c-strip { width:4px; height:auto; background:linear-gradient(180deg,var(--gold),var(--teal)); }
+#grid.list .c-body { padding:12px 16px; }
+#grid.list .c-fields { flex-direction:row; flex-wrap:wrap; gap:4px 18px; }
+#grid.list .frow { border-bottom:none; padding-bottom:0; flex-direction:column; gap:1px; }
+#grid.list .fkey { min-width:unset; }
 
-/* ERROR */
-.err-bar{background:#fff3f3;border:1px solid #ffcdd2;border-radius:var(--radius-sm);padding:13px 18px;margin-bottom:18px;font-size:.87rem;color:#b71c1c;display:none}
-.err-bar.show{display:block}
+/* empty */
+.empty { grid-column:1/-1; text-align:center; padding:68px 20px; color:var(--ink3); }
+.empty .ico { font-size:2.6rem; margin-bottom:12px; opacity:.4; }
+.empty h3 { font-size:1rem; color:var(--ink2); margin-bottom:6px; }
 
-/* LIGHTBOX */
-#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .3s;cursor:zoom-out}
-#lb.show{opacity:1;visibility:visible}
-#lb img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:var(--radius-sm);box-shadow:0 20px 80px rgba(0,0,0,.5)}
+/* error */
+.err { background:#fff3f3; border:1px solid #ffc9c9; border-radius:var(--r-sm); padding:13px 18px; margin-bottom:18px; font-size:.86rem; color:var(--red); display:none; }
+.err.on { display:block; }
 
-/* RESPONSIVE */
-@media(max-width:700px){
-  .header-inner,.toolbar-inner,main{padding-left:16px;padding-right:16px}
-  #grid{grid-template-columns:1fr}
-  .header-pills{display:none}
-  #grid.list .card{flex-direction:column;max-height:unset}
-  #grid.list .card-img{width:100%;aspect-ratio:4/3}
-  #grid.list .card-strip{width:100%;height:4px}
+/* ════════════════════════════════
+   LIGHTBOX
+════════════════════════════════ */
+#lb {
+  position:fixed; inset:0; background:rgba(0,0,0,.9);
+  z-index:9100; display:flex; align-items:center; justify-content:center;
+  opacity:0; visibility:hidden; transition:all .28s; cursor:zoom-out;
+}
+#lb.on { opacity:1; visibility:visible; }
+#lb img { max-width:92vw; max-height:92vh; object-fit:contain; border-radius:var(--r-sm); box-shadow:0 24px 80px rgba(0,0,0,.6); }
+#lb-close { position:fixed; top:20px; right:24px; color:#fff; font-size:2rem; cursor:pointer; opacity:.7; line-height:1; }
+#lb-close:hover { opacity:1; }
+
+/* ════════════════════════════════
+   CONFIG PANEL (setup UI)
+════════════════════════════════ */
+#cfg-panel {
+  max-width:700px; margin:48px auto 0;
+  background:var(--surface); border:1.5px solid var(--border);
+  border-radius:var(--r); padding:36px 40px; box-shadow:var(--sh-lg);
+}
+#cfg-panel h2 { font-family:'Playfair Display',serif; font-size:1.5rem; margin-bottom:8px; }
+#cfg-panel .sub { color:var(--ink3); font-size:.9rem; margin-bottom:28px; line-height:1.7; }
+.sheet-row { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+.sheet-row input {
+  flex:1; padding:10px 14px; border:1.5px solid var(--border2);
+  border-radius:var(--r-sm); font-family:'Sarabun',sans-serif; font-size:.9rem;
+  outline:none; transition:border-color .2s; background:var(--bg);
+}
+.sheet-row input:focus { border-color:var(--gold); background:#fff; }
+.sheet-row input.name-in { max-width:140px; }
+.rm-btn { width:32px; height:32px; border:none; background:#fee; border-radius:8px; cursor:pointer; color:var(--red); font-size:1rem; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+.rm-btn:hover { background:#fcc; }
+#add-sheet-btn {
+  padding:9px 18px; border:1.5px dashed var(--border2); border-radius:var(--r-sm);
+  background:transparent; font-family:'Sarabun',sans-serif; font-size:.88rem;
+  color:var(--ink3); cursor:pointer; transition:all .2s; width:100%; margin-bottom:22px;
+}
+#add-sheet-btn:hover { border-color:var(--gold); color:var(--gold); }
+#connect-btn {
+  width:100%; padding:13px; background:var(--gold); color:#fff; border:none;
+  border-radius:var(--r-sm); font-family:'Sarabun',sans-serif; font-size:1rem;
+  font-weight:700; cursor:pointer; transition:background .2s; letter-spacing:.5px;
+}
+#connect-btn:hover { background:#a86820; }
+.hint {
+  margin-top:22px; background:#f0f7ff; border:1px solid #c3dcff;
+  border-radius:var(--r-sm); padding:14px 18px; font-size:.83rem; color:var(--ink2); line-height:1.8;
+}
+.hint strong { color:#1a5bbf; }
+.hint code { background:#deeeff; padding:1px 6px; border-radius:4px; font-size:.8rem; }
+
+/* ════════════════════════════════
+   RESPONSIVE
+════════════════════════════════ */
+@media(max-width:680px){
+  .hdr,.tab-list,.toolbar,.tbar,main { padding-left:14px; padding-right:14px; }
+  #grid { grid-template-columns:1fr; }
+  .hdr-pills { display:none; }
+  #grid.list .card { flex-direction:column; max-height:unset; }
+  #grid.list .c-img { width:100%; aspect-ratio:16/9; }
+  #grid.list .c-strip { width:100%; height:4px; }
+  #cfg-panel { margin:20px 14px; padding:24px 20px; }
 }
 </style>
 </head>
 <body>
 
-<div id="loading-screen">
-  <div class="loader-logo">TOSM <em>DB</em></div>
-  <div class="loader-bar"><div class="loader-fill" id="lf"></div></div>
-  <div class="loader-txt" id="lt">กำลังเชื่อมต่อ...</div>
+<!-- LOADING -->
+<div id="splash">
+  <div class="splash-logo">TOSM <em>DB</em></div>
+  <div class="splash-bar"><div class="splash-fill" id="sf"></div></div>
+  <div class="splash-msg" id="sm">กำลังโหลด...</div>
 </div>
 
+<!-- HEADER -->
 <header>
-  <div class="header-inner">
+  <div class="hdr">
     <div class="brand">TOSM <em>Database</em></div>
-    <div class="header-pills">
-      <div class="pill pill-gold">รวมทั้งหมด <span class="num" id="cnt-all">—</span></div>
-      <div class="pill pill-teal">Part 1 <span class="num" id="cnt-p1">—</span></div>
-      <div class="pill pill-teal">Part 2 <span class="num" id="cnt-p2">—</span></div>
-    </div>
+    <div class="hdr-pills" id="hdr-pills"></div>
   </div>
 </header>
 
-<div class="toolbar">
-  <div class="toolbar-inner">
-    <div class="search-wrap">
-      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="search-input" placeholder="ค้นหา..." oninput="applyFilter()">
+<!-- TAB NAV -->
+<div id="tab-nav" style="display:none">
+  <div class="tab-list" id="tab-list"></div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar" id="toolbar" style="display:none">
+  <div class="tbar">
+    <div class="srch">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="srch-in" placeholder="ค้นหาในทุก column..." oninput="doSearch()">
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="fbtn active" onclick="setSrc('all',this)">ทั้งหมด</button>
-      <button class="fbtn" onclick="setSrc('part1',this)">Part 1</button>
-      <button class="fbtn" onclick="setSrc('part2',this)">Part 2</button>
-    </div>
-    <div class="view-toggle">
-      <button class="vbtn active" title="Grid" onclick="setView('grid',this)">
-        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    <div class="vt">
+      <button class="vbtn on" title="Grid" onclick="setView('grid',this)">
+        <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
       </button>
       <button class="vbtn" title="List" onclick="setView('list',this)">
-        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
       </button>
     </div>
   </div>
 </div>
 
-<main>
-  <div class="err-bar" id="err"></div>
-  <div class="results-bar">
-    <div class="results-txt" id="res-txt"></div>
+<!-- MAIN -->
+<main id="main" style="display:none">
+  <div class="err" id="err"></div>
+  <div class="res-bar">
+    <div class="res-txt" id="res-txt"></div>
   </div>
   <div id="grid"></div>
 </main>
 
-<div id="lb" onclick="closeLb()"><img id="lb-img" src="" alt=""></div>
+<!-- CONFIG PANEL -->
+<div id="cfg-panel">
+  <h2>⚙️ ตั้งค่า Google Sheet</h2>
+  <p class="sub">เพิ่ม CSV URL ของแต่ละ Sheet พร้อมตั้งชื่อ Tab — ระบบจะตรวจรูปภาพให้อัตโนมัติ</p>
+
+  <div id="sheet-rows">
+    <div class="sheet-row">
+      <input class="name-in" type="text" placeholder="ชื่อ Tab" value="Part 1">
+      <input class="url-in" type="text" placeholder="CSV URL ของ Sheet นี้"
+        value="https://docs.google.com/spreadsheets/d/e/2PACX-1vTXakozHonhLY8zZA5oJTj6gGTN5NlbvHbTm2b5Q61LOh4m_MYdf-Tg1rameWN60Q/pub?output=csv">
+      <button class="rm-btn" onclick="removeRow(this)" title="ลบ">✕</button>
+    </div>
+    <div class="sheet-row">
+      <input class="name-in" type="text" placeholder="ชื่อ Tab" value="Part 2">
+      <input class="url-in" type="text" placeholder="CSV URL ของ Sheet นี้"
+        value="https://docs.google.com/spreadsheets/d/e/2PACX-1vRWbSR9aULQ9A-bP7CoV0dO_3mh47BLlpMMHVHm9S1o4zsM0MZb0ncokQL66FPaZw/pub?output=csv">
+      <button class="rm-btn" onclick="removeRow(this)" title="ลบ">✕</button>
+    </div>
+  </div>
+
+  <button id="add-sheet-btn" onclick="addRow()">+ เพิ่ม Sheet</button>
+  <button id="connect-btn" onclick="startLoad()">🔗 โหลดข้อมูล</button>
+
+  <div class="hint">
+    <strong>วิธีได้ CSV URL:</strong><br>
+    เปิด Google Sheet → <code>File</code> → <code>Share</code> → <code>Publish to web</code><br>
+    → เลือก <strong>Sheet ที่ต้องการ</strong> → Format <code>CSV</code> → กด <code>Publish</code> → Copy URL
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lb" onclick="closeLb()">
+  <span id="lb-close">✕</span>
+  <img id="lb-img" src="" alt="">
+</div>
 
 <script>
-const CSV = {
-  part1:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTXakozHonhLY8zZA5oJTj6gGTN5NlbvHbTm2b5Q61LOh4m_MYdf-Tg1rameWN60Q/pub?output=csv',
-  part2:'https://docs.google.com/spreadsheets/d/e/2PACX-1vRWbSR9aULQ9A-bP7CoV0dO_3mh47BLlpMMHVHm9S1o4zsM0MZb0ncokQL66FPaZw/pub?output=csv'
-};
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let sheets = [];   // [{name, url, rows:[]}]
+let activeIdx = 0;
+let filtered = [];
+let query = '';
 
-let all=[], filtered=[], src='all';
+/* ════════════════════════════════
+   CONFIG UI
+════════════════════════════════ */
+function addRow(name='', url='') {
+  const div = document.createElement('div');
+  div.className = 'sheet-row';
+  div.innerHTML = `
+    <input class="name-in" type="text" placeholder="ชื่อ Tab" value="${esc(name)}">
+    <input class="url-in"  type="text" placeholder="CSV URL ของ Sheet นี้" value="${esc(url)}">
+    <button class="rm-btn" onclick="removeRow(this)" title="ลบ">✕</button>`;
+  document.getElementById('sheet-rows').appendChild(div);
+}
 
-function setLdr(p,t){document.getElementById('lf').style.width=p+'%';document.getElementById('lt').textContent=t}
+function removeRow(btn) {
+  const rows = document.querySelectorAll('.sheet-row');
+  if (rows.length <= 1) return;
+  btn.closest('.sheet-row').remove();
+}
 
-function parseCSV(text){
-  const lines=text.trim().split('\n');
-  if(lines.length<2)return[];
-  const hdrs=splitLine(lines[0]).map(h=>h.trim());
-  return lines.slice(1).map(line=>{
-    const v=splitLine(line),o={};
-    hdrs.forEach((h,i)=>o[h]=(v[i]||'').trim());
+/* ════════════════════════════════
+   CSV PARSING
+════════════════════════════════ */
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const hdrs = splitLine(lines[0]).map(h => h.trim());
+  return lines.slice(1).map(line => {
+    const v = splitLine(line), o = {};
+    hdrs.forEach((h, i) => o[h] = (v[i] || '').trim());
     return o;
-  }).filter(r=>Object.values(r).some(v=>v));
+  }).filter(r => Object.values(r).some(x => x));
 }
 
-function splitLine(l){
-  const r=[];let c='',q=false;
-  for(let i=0;i<l.length;i++){
-    if(l[i]==='"'){q=!q;continue}
-    if(l[i]===','&&!q){r.push(c);c='';continue}
-    c+=l[i];
+function splitLine(l) {
+  const r = []; let c = '', q = false;
+  for (let i = 0; i < l.length; i++) {
+    if (l[i] === '"') { q = !q; continue; }
+    if (l[i] === ',' && !q) { r.push(c); c = ''; continue; }
+    c += l[i];
   }
-  r.push(c);return r;
+  r.push(c); return r;
 }
 
-function isImg(v){
-  if(!v)return false;
+/* ════════════════════════════════
+   IMAGE DETECTION
+════════════════════════════════ */
+function isImg(v) {
+  if (!v) return false;
   return /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|svg|bmp)(\?.*)?$/i.test(v)
-    ||/drive\.google\.com\/(file|open|uc)/.test(v)
-    ||/googleusercontent\.com/.test(v);
+    || /drive\.google\.com\/(file|open|uc)/.test(v)
+    || /googleusercontent\.com/.test(v)
+    || /lh\d+\.googleusercontent/.test(v);
 }
-function toImg(u){
-  const m=u.match(/\/d\/([a-zA-Z0-9_-]+)/)||u.match(/id=([a-zA-Z0-9_-]+)/);
-  if(m)return`https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`;
+
+function toThumb(u) {
+  const m = u.match(/\/d\/([a-zA-Z0-9_-]+)/) || u.match(/id=([a-zA-Z0-9_-]+)/);
+  if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`;
   return u;
 }
-function isLink(v){return/^https?:\/\//i.test(v)}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
-async function fetchCSV(url){
-  const r=await fetch(url,{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const t=await r.text();
-  if(t.trim().startsWith('<!'))throw new Error('Sheet ไม่ Public หรือยังไม่ได้ Publish to web');
-  return t;
+/* ════════════════════════════════
+   DETECT IMAGE COLUMNS in a sheet
+════════════════════════════════ */
+function findImgKeys(rows) {
+  if (!rows.length) return [];
+  const keys = Object.keys(rows[0]);
+  // score each key by how many rows have image URLs
+  return keys.filter(k => {
+    const hits = rows.filter(r => isImg(r[k])).length;
+    return hits > 0 && hits / rows.length > 0.05; // at least 5% rows have img
+  });
 }
 
-async function init(){
-  try{
-    setLdr(20,'ดึงข้อมูล Part 1...');
-    const t1=await fetchCSV(CSV.part1);
-    const r1=parseCSV(t1).map((r,i)=>({...r,_src:'part1',_i:i+1}));
+/* ════════════════════════════════
+   LOAD DATA
+════════════════════════════════ */
+async function startLoad() {
+  const rows_el = document.querySelectorAll('.sheet-row');
+  const configs = [];
+  rows_el.forEach(r => {
+    const name = r.querySelector('.name-in').value.trim() || 'Sheet';
+    const url  = r.querySelector('.url-in').value.trim();
+    if (url) configs.push({ name, url });
+  });
+  if (!configs.length) { alert('กรุณาใส่ URL อย่างน้อย 1 Sheet'); return; }
 
-    setLdr(55,'ดึงข้อมูล Part 2...');
-    const t2=await fetchCSV(CSV.part2);
-    const r2=parseCSV(t2).map((r,i)=>({...r,_src:'part2',_i:i+1}));
+  document.getElementById('cfg-panel').style.display = 'none';
+  document.getElementById('splash').classList.remove('out');
+  setSplash(10, 'เริ่มโหลด...');
 
-    setLdr(88,'ประมวลผล...');
-    all=[...r1,...r2];filtered=[...all];
+  sheets = [];
+  const total = configs.length;
+  let errors = [];
 
-    document.getElementById('cnt-all').textContent=all.length.toLocaleString();
-    document.getElementById('cnt-p1').textContent=r1.length.toLocaleString();
-    document.getElementById('cnt-p2').textContent=r2.length.toLocaleString();
-
-    setLdr(100,'เสร็จแล้ว!');
-    setTimeout(()=>{
-      document.getElementById('loading-screen').classList.add('hidden');
-      render();
-    },350);
-  }catch(e){
-    setLdr(100,'เกิดข้อผิดพลาด');
-    document.getElementById('lt').style.color='#c0392b';
-    setTimeout(()=>{
-      document.getElementById('loading-screen').classList.add('hidden');
-      const eb=document.getElementById('err');
-      eb.textContent='⚠️ ดึงข้อมูลไม่ได้: '+e.message;
-      eb.classList.add('show');
-    },500);
+  for (let i = 0; i < configs.length; i++) {
+    const cfg = configs[i];
+    setSplash(Math.round(10 + (i / total) * 80), `ดึงข้อมูล "${cfg.name}" (${i+1}/${total})...`);
+    try {
+      const res = await fetch(cfg.url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if (text.trim().startsWith('<!')) throw new Error('Sheet ไม่ Public');
+      const rows = parseCSV(text);
+      const imgKeys = findImgKeys(rows);
+      sheets.push({ name: cfg.name, url: cfg.url, rows, imgKeys });
+    } catch (e) {
+      errors.push(`"${cfg.name}": ${e.message}`);
+      sheets.push({ name: cfg.name, url: cfg.url, rows: [], imgKeys: [] });
+    }
   }
+
+  setSplash(98, 'กำลังแสดงผล...');
+  await new Promise(r => setTimeout(r, 300));
+
+  // Build header pills
+  buildPills();
+
+  // Show UI
+  document.getElementById('tab-nav').style.display = 'block';
+  document.getElementById('toolbar').style.display  = 'block';
+  document.getElementById('main').style.display     = 'block';
+
+  if (errors.length) {
+    const eb = document.getElementById('err');
+    eb.textContent = '⚠️ ดึงข้อมูลบาง Sheet ไม่ได้: ' + errors.join(' | ');
+    eb.classList.add('on');
+  }
+
+  setSplash(100, 'เสร็จแล้ว!');
+  setTimeout(() => document.getElementById('splash').classList.add('out'), 350);
+
+  switchTab(0);
 }
 
-function setSrc(s,btn){
-  src=s;
-  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+function setSplash(p, t) {
+  document.getElementById('sf').style.width = p + '%';
+  document.getElementById('sm').textContent = t;
+}
+
+/* ════════════════════════════════
+   HEADER PILLS
+════════════════════════════════ */
+function buildPills() {
+  const total = sheets.reduce((s, sh) => s + sh.rows.length, 0);
+  const container = document.getElementById('hdr-pills');
+  container.innerHTML = `<div class="hpill hp-gold">รวม <span class="n">${total.toLocaleString()}</span></div>`
+    + sheets.map(sh => `<div class="hpill hp-teal">${esc(sh.name)} <span class="n">${sh.rows.length.toLocaleString()}</span></div>`).join('');
+}
+
+/* ════════════════════════════════
+   TAB SWITCHING
+════════════════════════════════ */
+function buildTabs() {
+  const list = document.getElementById('tab-list');
+  list.innerHTML = sheets.map((sh, i) =>
+    `<button class="tab-btn ${i===activeIdx?'active':''}" onclick="switchTab(${i})">
+      ${esc(sh.name)}<span class="tab-count">${sh.rows.length.toLocaleString()}</span>
+    </button>`
+  ).join('');
+}
+
+function switchTab(i) {
+  activeIdx = i;
+  document.getElementById('srch-in').value = '';
+  query = '';
+  buildTabs();
   applyFilter();
 }
 
-function applyFilter(){
-  const q=document.getElementById('search-input').value.toLowerCase().trim();
-  filtered=all.filter(r=>{
-    if(src!=='all'&&r._src!==src)return false;
-    if(!q)return true;
-    return Object.entries(r).some(([k,v])=>!k.startsWith('_')&&String(v).toLowerCase().includes(q));
-  });
+/* ════════════════════════════════
+   SEARCH & FILTER
+════════════════════════════════ */
+function doSearch() {
+  query = document.getElementById('srch-in').value.toLowerCase().trim();
+  applyFilter();
+}
+
+function applyFilter() {
+  const rows = sheets[activeIdx]?.rows || [];
+  filtered = query
+    ? rows.filter(r => Object.values(r).some(v => v.toLowerCase().includes(query)))
+    : [...rows];
   render();
 }
 
-function setView(v,btn){
-  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('grid').classList.toggle('list',v==='list');
+/* ════════════════════════════════
+   VIEW TOGGLE
+════════════════════════════════ */
+function setView(v, btn) {
+  document.querySelectorAll('.vbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('grid').classList.toggle('list', v === 'list');
 }
 
-function render(){
-  const grid=document.getElementById('grid');
-  document.getElementById('res-txt').innerHTML=`แสดง <strong>${filtered.length.toLocaleString()}</strong> จาก <strong>${all.length.toLocaleString()}</strong> รายการ`;
-  if(!filtered.length){
-    grid.innerHTML=`<div class="empty"><div class="icon">🔍</div><h3>ไม่พบข้อมูล</h3><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p></div>`;
+/* ════════════════════════════════
+   RENDER CARDS
+════════════════════════════════ */
+function render() {
+  const grid = document.getElementById('grid');
+  const sh   = sheets[activeIdx];
+  document.getElementById('res-txt').innerHTML =
+    `<strong>${esc(sh.name)}</strong> · แสดง <strong>${filtered.length.toLocaleString()}</strong> จาก <strong>${sh.rows.length.toLocaleString()}</strong> รายการ`
+    + (sh.imgKeys.length ? ` · พบคอลัมน์รูปภาพ: <strong>${sh.imgKeys.map(esc).join(', ')}</strong>` : '');
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty"><div class="ico">🔍</div><h3>ไม่พบข้อมูล</h3><p>ลองเปลี่ยนคำค้นหา</p></div>`;
     return;
   }
-  grid.innerHTML=filtered.map((row,i)=>card(row,i)).join('');
+
+  grid.innerHTML = filtered.map((row, i) => buildCard(row, i, sh.imgKeys)).join('');
 }
 
-function card(row,ai){
-  const entries=Object.entries(row).filter(([k])=>!k.startsWith('_'));
+/* ════════════════════════════════
+   BUILD CARD
+════════════════════════════════ */
+// badge colors cycling
+const BADGE_COLORS = [
+  'background:#e0f4f7;color:#1e7a87;',
+  'background:#fdf4e7;color:#c27d2a;',
+  'background:#f0fce8;color:#3a7d1e;',
+  'background:#fce8f5;color:#8a1e7c;',
+  'background:#e8eeff;color:#2a3ec8;',
+];
 
-  // find image
-  let imgUrl=null,imgKey=null;
-  for(const[k,v]of entries){if(v&&isImg(v)){imgUrl=v;imgKey=k;break}}
+function buildCard(row, animIdx, imgKeys) {
+  const entries = Object.entries(row);
 
-  const imgSection=imgUrl
-    ?`<div class="card-img"><img src="${toImg(imgUrl)}" loading="lazy" alt="รูป"
-        onclick="openLb('${toImg(imgUrl).replace(/'/g,"\\'")}')"
-        onerror="this.parentElement.innerHTML='<div class=\\'no-img\\'><svg width=\\"40\\" height=\\"40\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.2\\" viewBox=\\"0 0 24 24\\"><rect x=\\"3\\" y=\\"3\\" width=\\"18\\" height=\\"18\\" rx=\\"2\\"/><circle cx=\\"8.5\\" cy=\\"8.5\\" r=\\"1.5\\"/><polyline points=\\"21 15 16 10 5 21\\"/></svg><span>ไม่พบรูปภาพ</span></div>'">
-    </div>`
-    :`<div class="card-strip"></div>`;
+  // --- image ---
+  let imgUrl = null, imgKey = null;
+  // prefer known imgKeys first
+  for (const k of imgKeys) {
+    if (row[k] && isImg(row[k])) { imgUrl = row[k]; imgKey = k; break; }
+  }
+  // fallback: scan all
+  if (!imgUrl) {
+    for (const [k, v] of entries) {
+      if (v && isImg(v)) { imgUrl = v; imgKey = k; break; }
+    }
+  }
 
-  const texts=entries.filter(([k])=>k!==imgKey);
-  const title=texts[0];
-  const rest=texts.slice(1);
+  const imgSection = imgUrl
+    ? `<div class="c-img">
+        <img src="${toThumb(imgUrl)}" loading="lazy" alt="${esc(imgKey||'image')}"
+          onclick="openLb('${toThumb(imgUrl).replace(/'/g,"\\'")}')"
+          onerror="this.parentElement.innerHTML='<div class=\\'c-noimg\\'><svg width=\\"36\\" height=\\"36\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.2\\" viewBox=\\"0 0 24 24\\"><rect x=\\"3\\" y=\\"3\\" width=\\"18\\" height=\\"18\\" rx=\\"2\\"/><circle cx=\\"8.5\\" cy=\\"8.5\\" r=\\"1.5\\"/><polyline points=\\"21 15 16 10 5 21\\"/></svg><span>ไม่พบรูปภาพ</span></div>'">
+       </div>`
+    : `<div class="c-strip"></div>`;
 
-  const badge=row._src==='part1'
-    ?'<span class="badge badge-p1">Part 1</span>'
-    :'<span class="badge badge-p2">Part 2</span>';
+  // --- title = first non-image text field ---
+  const textEntries = entries.filter(([k, v]) => k !== imgKey && v && !isImg(v));
+  const titleEntry  = textEntries[0];
+  const restEntries = textEntries.slice(1);
 
-  const fields=rest.slice(0,7).map(([k,v])=>{
-    if(!v||isImg(v))return'';
-    const display=isLink(v)
-      ?`<a href="${esc(v)}" target="_blank" rel="noopener">🔗 เปิดลิงก์</a>`
-      :`${esc(v)}`;
-    return`<div class="frow"><span class="fkey">${esc(k)}</span><span class="fval">${display}</span></div>`;
+  // badge: tab name + color
+  const bStyle = BADGE_COLORS[activeIdx % BADGE_COLORS.length];
+  const badge  = `<span class="badge" style="${bStyle}">${esc(sheets[activeIdx].name)}</span>`;
+
+  const fields = restEntries.slice(0, 8).map(([k, v]) => {
+    if (!v) return '';
+    const display = /^https?:\/\//i.test(v)
+      ? `<a href="${esc(v)}" target="_blank" rel="noopener">🔗 เปิดลิงก์</a>`
+      : esc(v);
+    return `<div class="frow">
+      <span class="fkey">${esc(k)}</span>
+      <span class="fval">${display}</span>
+    </div>`;
   }).join('');
 
-  return`<div class="card" style="animation-delay:${Math.min(ai*.03,.5)}s">
+  return `<div class="card" style="animation-delay:${Math.min(animIdx * .028, .6)}s">
     ${imgSection}
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="card-idx">#${String(row._i).padStart(4,'0')}</span>
+    <div class="c-body">
+      <div class="c-top">
+        <span class="c-idx">#${String(animIdx + 1).padStart(4, '0')}</span>
         ${badge}
       </div>
-      ${title?`<div class="card-title">${esc(title[1])||'(ไม่มีชื่อ)'}</div>`:''}
-      <div class="fields">${fields}</div>
+      ${titleEntry ? `<div class="c-title">${esc(titleEntry[1])}</div>` : ''}
+      <div class="c-fields">${fields}</div>
     </div>
   </div>`;
 }
 
-function openLb(src){
-  document.getElementById('lb-img').src=src;
-  document.getElementById('lb').classList.add('show');
-  document.body.style.overflow='hidden';
+/* ════════════════════════════════
+   LIGHTBOX
+════════════════════════════════ */
+function openLb(src) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb').classList.add('on');
+  document.body.style.overflow = 'hidden';
 }
-function closeLb(){
-  document.getElementById('lb').classList.remove('show');
-  document.body.style.overflow='';
+function closeLb() {
+  document.getElementById('lb').classList.remove('on');
+  document.body.style.overflow = '';
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+document.getElementById('lb-close').addEventListener('click', e => { e.stopPropagation(); closeLb(); });
 
-init();
+/* ════════════════════════════════
+   UTIL
+════════════════════════════════ */
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 </script>
 </body>
 </html>
